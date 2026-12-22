@@ -1,0 +1,211 @@
+<?xml version='1.0' encoding='utf-8'?>
+<hierarchy rotation="0">
+ <node text="" resource-id="" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+  <node text="" resource-id="" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+   <node text="" resource-id="" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+    <node text="" resource-id="com.google.android.youtube:id/action_bar_root" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+     <node text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+      <node text="" resource-id="com.google.android.youtube:id/more_drawer_container" class="androidx.drawerlayout.widget.DrawerLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+       <node text="" resource-id="com.google.android.youtube:id/slim_status_bar_player_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2400]">
+        <node text="" resource-id="com.google.android.youtube:id/navigation_bar_divider_frame" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]">
+         <node text="" resource-id="com.google.android.youtube:id/global_slim_status_bar_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]" />
+         <node text="" resource-id="com.google.android.youtube:id/accessibility_layer_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]">
+          <node text="" resource-id="com.google.android.youtube:id/next_gen_watch_container_layout" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]">
+           <node text="" resource-id="com.google.android.youtube:id/watch_while_layout_coordinator_layout" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]">
+            <node text="" resource-id="com.google.android.youtube:id/fab_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]" />
+            <node text="" resource-id="com.google.android.youtube:id/pane_fragment_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2337]">
+             <node text="" resource-id="com.google.android.youtube:id/browse_fragment_layout_coordinator_layout" class="android.widget.ScrollView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,63][1080,2211]">
+              <node text="" resource-id="com.google.android.youtube:id/appbar_layout" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,63][1080,189]">
+               <node text="" resource-id="com.google.android.youtube:id/toolbar_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,63][1080,189]">
+                <node text="" resource-id="com.google.android.youtube:id/toolbar" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,63][1080,189]">
+                 <node text="" resource-id="" class="android.widget.ImageButton" package="com.google.android.youtube" content-desc="Text 1" clickable="true" scrollable="false" selected="false" bounds="[0,63][147,189]" />
+                 <node text="" resource-id="com.google.android.youtube:id/search_box" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[147,63][975,189]">
+                  <node text="Text 2" resource-id="com.google.android.youtube:id/search_query" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="true" scrollable="false" selected="false" bounds="[147,84][849,168]" />
+                  <node text="" resource-id="com.google.android.youtube:id/search_clear" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="Text 3" clickable="true" scrollable="false" selected="false" bounds="[849,63][975,189]" />
+                 </node>
+                 <node text="" resource-id="" class="android.support.v7.widget.LinearLayoutCompat" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[975,63][1080,189]">
+                  <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="Text 4" clickable="true" scrollable="false" selected="false" bounds="[975,63][1080,189]" />
+                 </node>
+                </node>
+               </node>
+              </node>
+              <node text="" resource-id="com.google.android.youtube:id/pane_fragment_contents" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,2211]">
+               <node text="" resource-id="com.google.android.youtube:id/loading_layout" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,2211]">
+                <node text="" resource-id="com.google.android.youtube:id/results" class="android.support.v7.widget.RecyclerView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="true" selected="false" bounds="[0,189][1080,2211]">
+                 <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,860]">
+                  <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="Item 5 – videó lejátszása" clickable="true" scrollable="false" selected="false" bounds="[0,189][1080,797]">
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,607]">
+                    <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,607]" />
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,607]">
+                     <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,189][1080,607]" />
+                    </node>
+                   </node>
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,607][1080,797]">
+                    <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Text 6" clickable="true" scrollable="false" selected="false" bounds="[32,639][127,734]" />
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[159,639][975,797]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[159,639][975,797]">
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[159,639][975,797]">
+                       <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[159,639][975,744]" />
+                       <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[159,744][975,797]" />
+                      </node>
+                     </node>
+                    </node>
+                    <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Művelet menü" clickable="true" scrollable="false" selected="false" bounds="[975,639][1038,702]" />
+                   </node>
+                  </node>
+                 </node>
+                 <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,860][1080,1765]">
+                  <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,861][539,1764]">
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="Item 7 – rövid videó lejátszása" clickable="true" scrollable="false" selected="false" bounds="[32,861][529,1746]">
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]">
+                      <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]" />
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]">
+                       <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]" />
+                      </node>
+                     </node>
+                     <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,861][529,1607]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[424,861][529,966]">
+                      <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="További műveletek" clickable="true" scrollable="false" selected="false" bounds="[455,882][518,945]" />
+                     </node>
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1492][529,1607]">
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[53,1492][508,1586]">
+                       <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[53,1492][508,1586]">
+                        <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[53,1492][508,1586]" />
+                       </node>
+                      </node>
+                     </node>
+                    </node>
+                    <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Text 8" clickable="true" scrollable="false" selected="false" bounds="[32,1628][127,1723]" />
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[148,1628][529,1725]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[148,1628][529,1671]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[148,1682][529,1725]" />
+                    </node>
+                   </node>
+                  </node>
+                  <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[542,861][1080,1764]">
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="Item 9 – rövid videó lejátszása" clickable="true" scrollable="false" selected="false" bounds="[551,861][1048,1746]">
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]">
+                      <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]" />
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]">
+                       <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]" />
+                      </node>
+                     </node>
+                     <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,861][1048,1607]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[943,861][1048,966]">
+                      <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="További műveletek" clickable="true" scrollable="false" selected="false" bounds="[974,882][1037,945]" />
+                     </node>
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1492][1048,1607]">
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[572,1492][1027,1586]">
+                       <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[572,1492][1027,1586]">
+                        <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[572,1492][1027,1586]" />
+                       </node>
+                      </node>
+                     </node>
+                    </node>
+                    <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Text 10" clickable="true" scrollable="false" selected="false" bounds="[551,1628][646,1723]" />
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[667,1628][1048,1725]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[667,1628][1048,1671]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[667,1682][1048,1725]" />
+                    </node>
+                   </node>
+                  </node>
+                 </node>
+                 <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,1765][1080,2211]">
+                  <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,1766][539,2211]">
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="Item 11 – rövid videó lejátszása" clickable="true" scrollable="false" selected="false" bounds="[32,1766][529,2211]">
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]">
+                      <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]" />
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]">
+                       <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]" />
+                      </node>
+                     </node>
+                     <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[32,1766][529,2211]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[424,1766][529,1871]">
+                      <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="További műveletek" clickable="true" scrollable="false" selected="false" bounds="[455,1787][518,1850]" />
+                     </node>
+                    </node>
+                   </node>
+                  </node>
+                  <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[542,1766][1080,2211]">
+                   <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="Item 12 – rövid videó lejátszása" clickable="true" scrollable="false" selected="false" bounds="[551,1766][1048,2211]">
+                    <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]">
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]">
+                      <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]" />
+                      <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]">
+                       <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]" />
+                      </node>
+                     </node>
+                     <node text="" resource-id="" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[551,1766][1048,2211]" />
+                     <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[943,1766][1048,1871]">
+                      <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="További műveletek" clickable="true" scrollable="false" selected="false" bounds="[974,1787][1037,1850]" />
+                     </node>
+                    </node>
+                   </node>
+                  </node>
+                 </node>
+                </node>
+               </node>
+              </node>
+             </node>
+            </node>
+           </node>
+          </node>
+          <node text="" resource-id="com.google.android.youtube:id/bottom_ui_container" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,2211]">
+           <node text="" resource-id="com.google.android.youtube:id/mealbar" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,1827][1080,2148]">
+            <node text="" resource-id="" class="android.widget.GridLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,1827][1080,2148]">
+             <node text="" resource-id="com.google.android.youtube:id/mealbar_icon" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[42,1890][147,1995]" />
+             <node text="Text 13" resource-id="com.google.android.youtube:id/mealbar_message" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[189,1890][1038,1941]" />
+             <node text="" resource-id="" class="android.view.ViewGroup" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[42,2011][1038,2106]">
+              <node text="Text 14" resource-id="com.google.android.youtube:id/mealbar_dismiss_button" class="android.widget.Button" package="com.google.android.youtube" content-desc="" clickable="true" scrollable="false" selected="false" bounds="[486,2011][717,2106]" />
+              <node text="Text 15" resource-id="com.google.android.youtube:id/mealbar_action_button" class="android.widget.Button" package="com.google.android.youtube" content-desc="" clickable="true" scrollable="false" selected="false" bounds="[738,2011][1038,2106]" />
+             </node>
+            </node>
+           </node>
+          </node>
+          <node text="" resource-id="com.google.android.youtube:id/bottom_bar_container" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,2211][1080,2337]">
+           <node text="" resource-id="com.google.android.youtube:id/pivot_bar" class="android.widget.HorizontalScrollView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,2211][1080,2337]">
+            <node text="" resource-id="" class="android.widget.LinearLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,2211][1080,2337]">
+             <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Kezdőlap" clickable="true" scrollable="false" selected="true" bounds="[0,2211][270,2337]">
+              <node text="" resource-id="com.google.android.youtube:id/thumbnail_layout" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="true" bounds="[104,2225][167,2288]">
+               <node text="" resource-id="com.google.android.youtube:id/image" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="true" bounds="[104,2225][167,2288]" />
+              </node>
+              <node text="Kezdőlap" resource-id="com.google.android.youtube:id/text" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="true" bounds="[78,2293][192,2323]" />
+             </node>
+             <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Shorts" clickable="true" scrollable="false" selected="false" bounds="[270,2211][540,2337]">
+              <node text="" resource-id="com.google.android.youtube:id/thumbnail_layout" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[374,2225][437,2288]">
+               <node text="" resource-id="com.google.android.youtube:id/image" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[374,2225][437,2288]" />
+              </node>
+              <node text="Shorts" resource-id="com.google.android.youtube:id/text" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[364,2293][446,2323]" />
+             </node>
+             <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Feliratkozások" clickable="true" scrollable="false" selected="false" bounds="[540,2211][810,2337]">
+              <node text="" resource-id="com.google.android.youtube:id/thumbnail_layout" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[644,2225][707,2288]">
+               <node text="" resource-id="com.google.android.youtube:id/image" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[644,2225][707,2288]" />
+              </node>
+              <node text="Feliratkozások" resource-id="com.google.android.youtube:id/text" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[588,2293][763,2323]" />
+             </node>
+             <node text="" resource-id="" class="android.widget.Button" package="com.google.android.youtube" content-desc="Te" clickable="true" scrollable="false" selected="false" bounds="[810,2211][1080,2337]">
+              <node text="" resource-id="com.google.android.youtube:id/thumbnail_layout" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[914,2225][977,2288]">
+               <node text="" resource-id="com.google.android.youtube:id/image" class="android.widget.ImageView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[914,2225][977,2288]" />
+              </node>
+              <node text="Te" resource-id="com.google.android.youtube:id/text" class="android.widget.TextView" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[928,2293][963,2323]" />
+             </node>
+            </node>
+           </node>
+          </node>
+         </node>
+        </node>
+        <node text="" resource-id="" class="android.widget.FrameLayout" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,63]">
+         <node text="" resource-id="com.google.android.youtube:id/global_status_bar_view" class="android.view.View" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][1080,63]" />
+        </node>
+        <node text="" resource-id="" class="android.view.View" package="com.google.android.youtube" content-desc="" clickable="false" scrollable="false" selected="false" bounds="[0,0][3,3]" />
+       </node>
+      </node>
+     </node>
+    </node>
+   </node>
+  </node>
+ </node>
+</hierarchy>

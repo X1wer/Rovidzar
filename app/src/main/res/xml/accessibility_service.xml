@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- packageNames: Android sends the service events of the YouTube app only, nothing of other apps.
+     flagReportViewIds: the view ids ("results", "pivot_bar", "reel_recycler") are how the Shorts are found.
+     flagRetrieveInteractiveWindows: to see where the keyboard is, so the covers never lie over it.
+     flagIncludeNotImportantViews: the feed rows themselves have no label; without this Android hides them. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
+    android:canPerformGestures="false"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/service_description"
+    android:notificationTimeout="40"
+    android:packageNames="com.google.android.youtube"
+    android:settingsActivity="hu.ulpifex.rovidzar.MainActivity" />

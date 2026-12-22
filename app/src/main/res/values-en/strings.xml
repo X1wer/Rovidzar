@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShortStop</string>
+    <string name="app_tagline">YouTube without Shorts</string>
+
+    <string name="service_description">ShortStop only watches the YouTube app. On the home page and in your subscriptions it covers the Shorts shelf, covers the Shorts button at the bottom, and if a Short opens anyway, it goes back. It uses what it sees on the screen only for this: it saves nothing, sends nothing and has no internet permission.</string>
+
+    <string name="cover_label">Shorts hidden</string>
+
+    <string name="tile_on">On</string>
+    <string name="tile_paused">Paused</string>
+    <string name="tile_needs_setup">Needs setup</string>
+
+    <string name="intro_title">Why does it need this permission?</string>
+    <string name="intro_1">ShortStop hides Shorts in the YouTube app: on the home page and in your subscriptions it covers the Shorts shelf, and if a Short opens anyway, it goes back.</string>
+    <string name="intro_2">For this it needs an \"accessibility\" permission. With it the app sees what is on the screen, but only in the YouTube app. It does not see other apps.</string>
+    <string name="intro_3">It uses what it sees only to find the Shorts. It saves nothing and sends nothing: it has no internet permission, no ads and no tracking.</string>
+    <string name="intro_4">Android asks for this permission with a strong warning, because harmful apps can misuse it. The source code of ShortStop is public, anyone can check it.</string>
+    <string name="intro_continue">Got it, continue</string>
+
+    <string name="status_off_title">Not switched on yet</string>
+    <string name="status_off_text">Switch ShortStop on in the phone\'s settings: Accessibility → Downloaded / Installed apps → ShortStop.</string>
+    <string name="status_open_settings">Open settings</string>
+    <string name="status_restricted">If the switch is grey or the phone does not let you turn it on: open App info, tap ⋮ in the top right corner and choose \"Allow restricted settings\". Then try again.</string>
+    <string name="status_open_app_info">Open App info</string>
+    <string name="status_on_title">Switched on</string>
+    <string name="status_on_text">ShortStop is watching the YouTube app.</string>
+
+    <string name="master_title">Hide Shorts</string>
+    <string name="master_on">Working</string>
+    <string name="master_off">Paused</string>
+    <string name="section_what">What to hide?</string>
+    <string name="opt_home">Home</string>
+    <string name="opt_home_text">The Shorts shelf on the home page</string>
+    <string name="opt_subscriptions">Subscriptions</string>
+    <string name="opt_subscriptions_text">The Shorts shelf in your subscriptions</string>
+    <string name="opt_videos_chip">\"Videos\" filter</string>
+    <string name="opt_videos_chip_text">Picks the \"Videos\" filter in your subscriptions, so no Short shows up there at all</string>
+    <string name="opt_exit_player">Shorts player</string>
+    <string name="opt_exit_player_text">If a Short opens anyway, goes back right away</string>
+    <string name="opt_tab">Shorts button</string>
+    <string name="opt_tab_text">Covers the Shorts button at the bottom</string>
+    <string name="opt_search">Search results</string>
+    <string name="opt_search_text">Covers the Shorts in search results too</string>
+
+    <string name="section_cover">The cover</string>
+    <string name="cover_color">Colour</string>
+    <string name="cover_auto">Like the phone (light or dark)</string>
+    <string name="cover_light">Always light</string>
+    <string name="cover_dark">Always dark</string>
+    <string name="cover_color_hint">If you chose a separate theme in YouTube, pick the same here.</string>
+    <string name="opt_label">Label on the cover</string>
+    <string name="opt_label_text">A \"Shorts hidden\" label where something is covered</string>
+
+    <string name="privacy_note">No internet permission. ShortStop saves nothing of what it sees on the screen, and it does not change the YouTube app.</string>
+    <string name="version">Version: %1$s</string>
+</resources>

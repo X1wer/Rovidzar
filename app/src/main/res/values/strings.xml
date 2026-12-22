@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rövidzár</string>
+    <string name="app_tagline">YouTube Shortok nélkül</string>
+
+    <!-- Shown by Android in the accessibility settings, when the person switches the service on. -->
+    <string name="service_description">A Rövidzár csak a YouTube-appot figyeli. A főoldalon és a feliratkozásoknál letakarja a Shorts-sávot, letakarja a lenti Shorts gombot, és ha mégis megnyílik egy Short, visszalép belőle. Amit a képernyőn lát, azt csak erre használja: semmit nem ment el és nem küld el, internet-engedélye sincs.</string>
+
+    <string name="cover_label">Shorts elrejtve</string>
+
+    <string name="tile_on">Bekapcsolva</string>
+    <string name="tile_paused">Szünetel</string>
+    <string name="tile_needs_setup">Beállítás kell</string>
+
+    <!-- First start -->
+    <string name="intro_title">Mire kell az engedély?</string>
+    <string name="intro_1">A Rövidzár elrejti a Shortokat a YouTube-appban: a főoldalon és a feliratkozásoknál letakarja a Shorts-sávot, és ha mégis megnyílik egy Short, visszalép belőle.</string>
+    <string name="intro_2">Ehhez egy „kisegítő lehetőség” engedély kell. Ezzel az app látja, mi van a képernyőn, de csak a YouTube-appban. Más appokat nem lát.</string>
+    <string name="intro_3">Amit lát, azt csak arra használja, hogy megtalálja a Shortokat. Semmit nem ment el és semmit nem küld el: nincs internet-engedélye, nincs benne reklám és követés.</string>
+    <string name="intro_4">Az Android ezt az engedélyt erős figyelmeztetéssel kéri, mert rossz szándékú appok visszaélhetnek vele. A Rövidzár forráskódja nyilvános, bárki ellenőrizheti.</string>
+    <string name="intro_continue">Értem, tovább</string>
+
+    <!-- Status -->
+    <string name="status_off_title">Még nincs bekapcsolva</string>
+    <string name="status_off_text">Kapcsold be a Rövidzárt a telefon beállításaiban: Kisegítő lehetőségek → Letöltött / Telepített alkalmazások → Rövidzár.</string>
+    <string name="status_open_settings">Beállítások megnyitása</string>
+    <string name="status_restricted">Ha a kapcsoló szürke, vagy a telefon nem engedi bekapcsolni: nyisd meg az Alkalmazásinfót, koppints a jobb felső ⋮ gombra, és válaszd a „Korlátozott beállítások engedélyezése” lehetőséget. Utána próbáld újra.</string>
+    <string name="status_open_app_info">Alkalmazásinfó megnyitása</string>
+    <string name="status_on_title">Be van kapcsolva</string>
+    <string name="status_on_text">A Rövidzár figyeli a YouTube-appot.</string>
+
+    <!-- Switches -->
+    <string name="master_title">Shortok elrejtése</string>
+    <string name="master_on">Működik</string>
+    <string name="master_off">Szünetel</string>
+    <string name="section_what">Mit rejtsen el?</string>
+    <string name="opt_home">Főoldal</string>
+    <string name="opt_home_text">A Shorts-sáv a Kezdőlapon</string>
+    <string name="opt_subscriptions">Feliratkozások</string>
+    <string name="opt_subscriptions_text">A Shorts-sáv a feliratkozásaidnál</string>
+    <string name="opt_videos_chip">„Videók” szűrő</string>
+    <string name="opt_videos_chip_text">A feliratkozásoknál magától a „Videók” szűrőt választja, így ott Short meg sem jelenik</string>
+    <string name="opt_exit_player">Shorts-lejátszó</string>
+    <string name="opt_exit_player_text">Ha mégis megnyílik egy Short, azonnal visszalép</string>
+    <string name="opt_tab">Shorts gomb</string>
+    <string name="opt_tab_text">Letakarja a lenti Shorts gombot</string>
+    <string name="opt_search">Keresési találatok</string>
+    <string name="opt_search_text">A keresés találatai között is letakarja a Shortokat</string>
+
+    <string name="section_cover">A takarás</string>
+    <string name="cover_color">Színe</string>
+    <string name="cover_auto">Mint a telefon (világos vagy sötét)</string>
+    <string name="cover_light">Mindig világos</string>
+    <string name="cover_dark">Mindig sötét</string>
+    <string name="cover_color_hint">Ha a YouTube-ban külön témát választottál, állítsd ugyanarra.</string>
+    <string name="opt_label">Felirat a takarón</string>
+    <string name="opt_label_text">„Shorts elrejtve” felirat a letakart helyen</string>
+
+    <string name="privacy_note">Nincs internet-engedély. A Rövidzár semmit nem ment el abból, amit a képernyőn lát, és nem módosítja a YouTube-appot.</string>
+    <string name="version">Verzió: %1$s</string>
+</resources>
