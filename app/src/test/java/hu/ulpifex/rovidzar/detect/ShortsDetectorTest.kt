@@ -123,20 +123,6 @@ class ShortsDetectorTest {
     }
 
     @Test
-    fun coversFollowTheScrollAndKeepTheEdge() {
-        val clip = box(0, 189, 1080, 2211)
-        // Scrolling down 600 px: the shelf reaching the bottom edge keeps reaching it; a box inside just moves.
-        assertEquals(
-            listOf(box(0, 400, 1080, 700), box(0, 876, 1080, 2211)),
-            shiftCovers(listOf(box(0, 1000, 1080, 1300), box(0, 1476, 1080, 2211)), clip, 600),
-        )
-        // Scrolling up 300 px: a box at the top edge keeps reaching it.
-        assertEquals(listOf(box(0, 189, 1080, 800)), shiftCovers(listOf(box(0, 189, 1080, 500)), clip, -300))
-        // Without a clip box the boxes only move.
-        assertEquals(listOf(box(0, 900, 1080, 1100)), shiftCovers(listOf(box(0, 1000, 1080, 1200)), null, 100))
-    }
-
-    @Test
     fun shortLabels() {
         assertTrue(ShortsDetector.isShortLabel("Cats, 1.6 million views, Someone, 1 month ago - play Short"))
         assertTrue(ShortsDetector.isShortLabel("Macskák, 1 évvel ezelőtt – rövid videó lejátszása"))
@@ -275,12 +261,109 @@ class ShortsDetectorTest {
     }
 
     @Test
+    fun aVideoPlayingInsideTheFeedDoesNotCutTheCovers() {
+        // A preview that plays in the list has the same view id as the mini player, but belongs to its row.
+        val preview = video(1300, 2211).add(n(box(0, 1300, 1080, 1908), id = "watch_player", cd = "Video player"))
+        val a = analyze(page("Home", listOf(title(300), shortsRow(426, 1300), preview)))
+        assertEquals(box(0, 189, 1080, 2211), a.feedArea)
+        assertEquals(listOf(box(0, 300, 1080, 1300)), a.coverBoxes)
+    }
+
+    @Test
+    fun floatingMiniPlayerIsCutOut() {
+        val mini = n(box(500, 1500, 1040, 1800), id = "watch_player", cd = "Video player")
+        val a = analyze(page("Home", listOf(video(189, 1100), title(1100), shortsRow(1226, 2211)), extra = listOf(mini)))
+        assertEquals(box(0, 189, 1080, 2211), a.feedArea)
+        assertTrue(a.coverBoxes.none { it.intersect(mini.bounds) != null })
+        assertTrue(a.coverBoxes.any { it.top == 1100 } && a.coverBoxes.any { it.bottom == 2211 })
+    }
+
+    @Test
+    fun productAdsAreNotShorts() {
+        // Two tall pictures side by side, but described as ads: they stay, also right next to a shelf.
+        for (label in listOf("Sponsored - A shirt - from Shop", "Szponzorált – Egy póló – a Bolt kínálata")) {
+            val a = analyze(page("Home", listOf(shortsRow(189, 1080, label), title(1080), shortsRow(1206, 2100))))
+            assertEquals(listOf(box(0, 1080, 1080, 2100)), a.coverBoxes)
+        }
+    }
+
+    @Test
+    fun titleAtTheTopEdgeIsCoveredWithItsShelf() {
+        // No "Shorts" in it, but nothing to tap either, so it cannot be the last bit of a video.
+        val own = title(189, "Funny cats")
+        assertEquals(listOf(box(0, 189, 1080, 1200)), analyze(page("Home", listOf(own, shortsRow(315, 1200), video(1200, 2211)))).coverBoxes)
+        // The last bit of a video above the shelf stays.
+        val bit = n(box(0, 189, 1080, 260)).add(n(box(0, 189, 1080, 260), cd = "Long video - play video", clickable = true))
+        assertEquals(listOf(box(0, 260, 1080, 1200)), analyze(page("Home", listOf(bit, shortsRow(260, 1200), video(1200, 2211)))).coverBoxes)
+    }
+
+    @Test
+    fun rowThatIsStillLoadingBelongsToTheShelfAboveIt() {
+        val loading = n(box(0, 2000, 1080, 2211)).add(n(box(0, 2000, 539, 2211)), n(box(542, 2000, 1080, 2211)))
+        assertEquals(listOf(box(0, 1100, 1080, 2211)), analyze(page("Home", listOf(video(189, 1100), shortsRow(1100, 2000), loading))).coverBoxes)
+        assertEquals(emptyList<Box>(), analyze(page("Home", listOf(video(189, 1100), video(1100, 2000), loading))).coverBoxes)
+    }
+
+    @Test
+    fun quickLookFindsTheSameRowsAsTheFullOne() {
+        val root = page("Home", listOf(video(189, 1100), title(1100), shortsRow(1226, 2100), video(2100, 2211)))
+        val full = analyze(root).target!!
+        val quick = ShortsDetector.lookAgain(full.feed, full, w, h)!!
+        assertEquals(full.groups, quick.groups)
+        assertFalse(quick.openAbove || quick.openBelow)
+        // The last row on the screen is a Short: the shelf may go on.
+        val open = analyze(page("Home", listOf(video(189, 1100), title(1100), shortsRow(1226, 2211)))).target!!
+        assertTrue(open.openBelow)
+        assertFalse(open.openAbove)
+        // The feed is gone (another page): the whole window has to be looked at.
+        (full.feed as FakeNode).moveTo(full.feed.bounds, false)
+        assertNull(ShortsDetector.lookAgain(full.feed, full, w, h))
+    }
+
+    @Test
     fun channelPageWithoutTheLogoIsLeftAlone() {
         val root = page("Home", listOf(title(1100), shortsRow(1226, 2100)), logo = false)
+        root.add(n(box(0, 63, 1080, 189), id = "toolbar"))
         val a = analyze(root)
         assertEquals(Screen.OTHER, a.screen)
         assertEquals(emptyList<Box>(), a.coverBoxes)
         assertEquals(box(270, 2211, 540, 2337), a.shortsTab)
+    }
+
+    @Test
+    fun startPageStaysCoveredWhenItsTopBarSlidesAway() {
+        val pages = PageMemory()
+        fun look(root: UiNode) = ShortsDetector.analyze(root, w, h, Options(), pages, topLimit = 63)
+        val home = page("Home", listOf(title(1100), shortsRow(1226, 2100)))
+        assertEquals(Screen.HOME, look(home).screen)
+
+        // Scrolled down: no logo and no top bar any more, and the same list reaches up under the status bar.
+        home.kids.removeAll { it.viewId == YT + "youtube_logo" }
+        val list = home.all().first { it.viewId == YT + "results" }
+        list.moveTo(box(0, 0, 1080, 2211), true)
+        list.kids.clear()
+        list.add(shortsRow(0, 700), video(700, 1600))
+        val scrolled = look(home)
+        assertEquals(Screen.HOME, scrolled.screen)
+        assertEquals(listOf(box(0, 63, 1080, 700)), scrolled.coverBoxes) // but never over the status bar
+
+        // Half a top bar without the logo in between changes nothing.
+        home.add(n(box(0, 0, 1080, 40), id = "toolbar"))
+        assertEquals(Screen.HOME, look(home).screen)
+    }
+
+    @Test
+    fun channelPageStaysAloneWhenItsTopBarSlidesAway() {
+        val pages = PageMemory()
+        fun look(root: UiNode) = ShortsDetector.analyze(root, w, h, Options(), pages)
+        val channel = page("Home", listOf(title(1100), shortsRow(1226, 2100)), logo = false)
+        val bar = n(box(0, 63, 1080, 189), id = "toolbar")
+        channel.add(bar)
+        assertEquals(Screen.OTHER, look(channel).screen)
+        channel.kids.remove(bar)
+        assertEquals(Screen.OTHER, look(channel).screen)
+        // Back on a home page that is still scrolled down: a list not seen before, without any top bar.
+        assertEquals(Screen.HOME, look(page("Home", listOf(shortsRow(189, 1100)), logo = false)).screen)
     }
 
     @Test

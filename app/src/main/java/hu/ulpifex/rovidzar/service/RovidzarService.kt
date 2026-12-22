@@ -1,57 +1,86 @@
 package hu.ulpifex.rovidzar.service
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Point
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import hu.ulpifex.rovidzar.BuildConfig
 import hu.ulpifex.rovidzar.R
 import hu.ulpifex.rovidzar.detect.Box
+import hu.ulpifex.rovidzar.detect.CoverTarget
+import hu.ulpifex.rovidzar.detect.PageMemory
 import hu.ulpifex.rovidzar.detect.Screen
 import hu.ulpifex.rovidzar.detect.ShortsDetector
+import hu.ulpifex.rovidzar.detect.UiNode
 import hu.ulpifex.rovidzar.settings.AppSettings
 import hu.ulpifex.rovidzar.settings.CoverColor
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * The accessibility service. Android only sends it events of the YouTube app (accessibility_service.xml:
- * packageNames). On each change it looks at the YouTube window once, covers the Shorts rows, covers the Shorts
- * button, picks the "Videos" filter on the Subscriptions page and leaves the Shorts player. It keeps nothing of
- * what it sees: no file, no log, no network (the app has no INTERNET permission).
+ * packageNames). On each change it looks through the YouTube window once and decides what to cover: the Shorts rows
+ * and the Shorts button. It also picks the "Videos" filter on the Subscriptions page and leaves the Shorts player.
+ * Where the covered rows are while the feed moves is followed by [CoverFollower]. It keeps nothing of what it sees:
+ * no file, no log, no network (the app has no INTERNET permission).
+ *
+ * Looking through the window can take a tenth of a second, so it has its own thread. Every private function and
+ * variable below belongs to that thread.
  */
 class RovidzarService : AccessibilityService() {
-    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var thread: HandlerThread
+    private lateinit var handler: Handler
     private lateinit var settings: AppSettings
-    private lateinit var overlay: CoverOverlay
+    private lateinit var covers: CoverFollower
 
     private var scanPending = false
     private var lastScan = 0L
+    private var movingUntil = 0L
+    private var misses = 0
+    private var covering = false
+
+    // For the quicker looks while the feed moves: the feed, what was found in it and when the whole window was seen.
+    private var lastFeed: UiNode? = null
+    private var lastTarget: CoverTarget? = null
+    private var lastTab: Box? = null
+    private var lastFullLook = 0L
     private var lastBack = 0L
     private var backBurstStart = 0L
     private var backsInBurst = 0
     private var chipDoneThisVisit = false
+    private val pages = PageMemory()
 
     private val scanRunnable = Runnable {
         scanPending = false
+        val start = SystemClock.uptimeMillis()
+        lastScan = start
+        val quick = start < movingUntil && start - lastFullLook < FULL_LOOK_MS && scanFeed()
+        if (!quick) {
+            lastFeed = null
+            scan()
+            lastFullLook = SystemClock.uptimeMillis()
+        }
         lastScan = SystemClock.uptimeMillis()
-        scan()
+        if (BuildConfig.DEBUG) Log.d(TAG, "look took ${lastScan - start} ms${if (quick) " (feed only)" else ""}")
+        // While the feed moves, new rows come in all the time.
+        if (lastScan < movingUntil) requestScan()
     }
 
     // While covers are shown, look again now and then: Android sends no YouTube event when the person leaves
     // YouTube (for example to the home screen), and the covers must not stay over another app.
     private val watchdog = object : Runnable {
         override fun run() {
-            if (overlay.isShowing) {
+            if (covers.isShowing) {
                 requestScan()
                 handler.postDelayed(this, WATCHDOG_MS)
             }
@@ -59,61 +88,100 @@ class RovidzarService : AccessibilityService() {
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        if (!settings.enabled) clearAll() else requestScan()
+        handler.post { if (!settings.enabled) clearAll() else requestScan() }
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        if (::covers.isInitialized) return
         settings = AppSettings(this)
-        overlay = CoverOverlay(this)
+        thread = HandlerThread("looks").apply { start() }
+        handler = Handler(thread.looper)
+        covers = CoverFollower(this, onMoving = { handler.post { moving() } }, onLost = { handler.post { requestScan() } })
         settings.register(prefsListener)
         running = true
-        requestScan()
+        handler.post { requestScan() }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        if (!::settings.isInitialized) return
+        if (!::covers.isInitialized) return
         if (event.packageName?.toString() != ShortsDetector.YOUTUBE_PACKAGE) return
-        if (!settings.enabled) {
-            clearAll()
-            return
+        val scrolled = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED
+        if (scrolled && settings.enabled) covers.follow()
+        handler.post {
+            when {
+                !settings.enabled -> clearAll()
+                scrolled -> moving()
+                else -> requestScan()
+            }
         }
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val dy = event.scrollDeltaY
-            if (dy != 0 && dy != -1) overlay.shift(dy)
-        }
-        requestScan()
     }
 
     override fun onInterrupt() {
-        clearAll()
+        if (::covers.isInitialized) handler.post { clearAll() }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (::overlay.isInitialized) requestScan() // light / dark theme or rotation
+        if (::covers.isInitialized) handler.post { requestScan() } // light / dark theme or rotation
     }
 
     override fun onDestroy() {
         running = false
-        handler.removeCallbacksAndMessages(null)
-        if (::settings.isInitialized) settings.unregister(prefsListener)
-        if (::overlay.isInitialized) overlay.remove()
+        if (::covers.isInitialized) {
+            settings.unregister(prefsListener)
+            handler.removeCallbacksAndMessages(null)
+            thread.quitSafely()
+            covers.shutDown()
+        }
         super.onDestroy()
     }
 
+    private fun moving() {
+        movingUntil = SystemClock.uptimeMillis() + MOVING_MS
+        requestScan()
+    }
+
     private fun requestScan() {
-        if (scanPending) return
+        val now = SystemClock.uptimeMillis()
+        val gap = if (now < movingUntil) MOVING_GAP_MS else RESTING_GAP_MS
+        if (scanPending) {
+            if (gap == RESTING_GAP_MS) return
+            handler.removeCallbacks(scanRunnable) // planned for a resting feed, but it moves now
+        }
         scanPending = true
-        val wait = max(0L, lastScan + MIN_GAP_MS - SystemClock.uptimeMillis())
-        handler.postDelayed(scanRunnable, wait)
+        handler.postDelayed(scanRunnable, max(0L, lastScan + gap - now))
     }
 
     private fun clearAll() {
         handler.removeCallbacks(scanRunnable)
         handler.removeCallbacks(watchdog)
         scanPending = false
-        overlay.remove()
+        covering = false
+        lastFeed = null
+        covers.remove()
+    }
+
+    /** The quicker look while the feed moves; false if the whole window has to be looked at. */
+    private fun scanFeed(): Boolean {
+        val feed = lastFeed ?: return false
+        val last = lastTarget ?: return false
+        if (!settings.enabled) return false
+        val size = screenSize()
+        val target = try {
+            ShortsDetector.lookAgain(feed, last, size.x, size.y)
+        } catch (e: RuntimeException) {
+            null
+        } ?: return false
+        if (covering && target.groups.isEmpty() && misses == 0) {
+            misses++
+            return true // looks again right away, because the feed moves
+        }
+        misses = 0
+        covering = target.groups.isNotEmpty()
+        lastTarget = target
+        covers.show(target, size.y, lastTab, style())
+        return true
     }
 
     private fun scan() {
@@ -122,17 +190,26 @@ class RovidzarService : AccessibilityService() {
             return
         }
         val root = runCatching { rootInActiveWindow }.getOrNull()
+        // No answer for a moment is normal while YouTube is busy: do not blink, ask again.
+        if (root == null && covers.isShowing && misses < MAX_MISSES) {
+            misses++
+            requestScan()
+            return
+        }
         if (root == null || root.packageName?.toString() != ShortsDetector.YOUTUBE_PACKAGE) {
-            overlay.remove()
+            misses = 0
+            covering = false
+            covers.remove()
             chipDoneThisVisit = false
             return
         }
         val size = screenSize()
         val analysis = try {
-            ShortsDetector.analyze(AccessibilityUiNode(root), size.x, size.y, settings.options())
+            ShortsDetector.analyze(AccessibilityUiNode(root), size.x, size.y, settings.options(), pages, statusBarHeight())
         } catch (e: RuntimeException) {
-            // The window changed under our feet (nodes vanish while YouTube redraws). Try again a bit later.
-            overlay.hideCovers()
+            // The window changed under our feet (nodes vanish while YouTube redraws). The covers keep following
+            // their rows; look again a bit later.
+            if (++misses > MAX_MISSES) covers.hide()
             requestScan()
             return
         }
@@ -141,7 +218,9 @@ class RovidzarService : AccessibilityService() {
         }
 
         if (analysis.screen == Screen.SHORTS_PLAYER) {
-            overlay.hideCovers()
+            misses = 0
+            covering = false
+            covers.hide()
             if (settings.exitShortsPlayer) leaveShorts()
             return
         }
@@ -155,13 +234,25 @@ class RovidzarService : AccessibilityService() {
             else if (chip.click()) chipDoneThisVisit = true
         }
 
+        // Rows can lose their description for a moment while YouTube redraws them. Covers only go when a second look
+        // finds nothing either; until then they follow their rows (and vanish with them).
+        val found = analysis.coverBoxes.isNotEmpty()
+        if (covering && !found && analysis.target != null && misses == 0) {
+            misses++
+            requestScan()
+            return
+        }
+        misses = 0
+        covering = found
+
         // The keyboard may lie over the bottom of YouTube; never paint over it.
         val keyboard = keyboardBounds()
-        val clip = analysis.feedArea?.let { area ->
-            if (keyboard != null) area.copy(bottom = min(area.bottom, keyboard.top)) else area
-        }
         val tab = analysis.shortsTab?.takeIf { keyboard == null || it.intersect(keyboard) == null }
-        overlay.show(analysis.coverBoxes, clip, tab, style())
+        val target = analysis.target?.let { if (keyboard != null) it.above(keyboard.top) else it }
+        lastFeed = target?.feed?.copy()
+        lastTarget = target
+        lastTab = tab
+        covers.show(target, size.y, tab, style())
         handler.removeCallbacks(watchdog)
         handler.postDelayed(watchdog, WATCHDOG_MS)
     }
@@ -190,6 +281,16 @@ class RovidzarService : AccessibilityService() {
         val r = Rect()
         ime.getBoundsInScreen(r)
         return if (r.isEmpty) null else Box(r.left, r.top, r.right, r.bottom)
+    }
+
+    private fun statusBarHeight(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val insets = getSystemService(WindowManager::class.java).maximumWindowMetrics.windowInsets
+            return insets.getInsets(WindowInsets.Type.statusBars()).top
+        }
+        @SuppressLint("DiscouragedApi", "InternalInsetResource") // older Android offers a service nothing better
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id != 0) resources.getDimensionPixelSize(id) else 0
     }
 
     private fun screenSize(): Point {
@@ -221,7 +322,11 @@ class RovidzarService : AccessibilityService() {
 
     companion object {
         private const val TAG = "Rovidzar"
-        private const val MIN_GAP_MS = 60L
+        private const val MOVING_GAP_MS = 30L
+        private const val RESTING_GAP_MS = 150L
+        private const val MOVING_MS = 300L
+        private const val MAX_MISSES = 3
+        private const val FULL_LOOK_MS = 1000L
         private const val WATCHDOG_MS = 700L
         private const val BACK_PAUSE_MS = 1500L
         private const val BACK_BURST_MS = 10_000L

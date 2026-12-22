@@ -17,8 +17,6 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         val b = min(bottom, other.bottom)
         return if (r > l && b > t) Box(l, t, r, b) else null
     }
-
-    fun offsetY(dy: Int): Box = copy(top = top + dy, bottom = bottom + dy)
 }
 
 /**
@@ -40,6 +38,9 @@ interface UiNode {
     fun child(index: Int): UiNode?
     val parent: UiNode?
 
+    /** Equal for two reads of the same view, also after its content changed. */
+    val identity: Any get() = this
+
     /** Every node in this subtree whose view id ends with ":id/[name]". The phone version asks Android directly. */
     fun findAllById(name: String): List<UiNode> {
         val suffix = ":id/$name"
@@ -50,6 +51,12 @@ interface UiNode {
         }
         return out
     }
+
+    /** Reads this node again; false if it is no longer in the window. Its bounds are fresh afterwards. */
+    fun refresh(): Boolean = true
+
+    /** The same node for use on another thread. */
+    fun copy(): UiNode = this
 
     /** Taps the node, or its nearest tappable parent. Only the phone version can do this. */
     fun click(): Boolean = false
@@ -64,33 +71,25 @@ val UiNode.label: String
 
 /**
  * Depth-first walk over a subtree. [visit] returns false to skip the children of a node. Stops after [maxNodes]
- * nodes or below [maxDepth], so a huge or broken tree can never hang the service.
+ * nodes or below [maxDepth], so a huge or broken tree can never hang the service, and as soon as [done] says so.
  */
-fun walk(root: UiNode, maxNodes: Int = 2000, maxDepth: Int = 40, visit: (UiNode) -> Boolean) {
+fun walk(
+    root: UiNode,
+    maxNodes: Int = 2000,
+    maxDepth: Int = 40,
+    done: () -> Boolean = { false },
+    visit: (UiNode) -> Boolean,
+) {
     var seen = 0
     fun go(node: UiNode, depth: Int) {
         if (seen >= maxNodes || depth > maxDepth) return
         seen++
-        if (!visit(node)) return
+        if (!visit(node) || done()) return
         for (i in 0 until node.childCount) {
             val c = node.child(i) ?: continue
             go(c, depth + 1)
-            if (seen >= maxNodes) return
+            if (seen >= maxNodes || done()) return
         }
     }
     go(root, 0)
-}
-
-/**
- * Moves cover boxes with a scroll of [dy] pixels (positive: the content moved up). A box that reached the edge of
- * [clip] in the direction new content comes from keeps reaching it: the shelf goes on beyond the screen, and the
- * part that scrolls in must stay covered until the next look at the screen.
- */
-fun shiftCovers(boxes: List<Box>, clip: Box?, dy: Int, edge: Int = 3): List<Box> = boxes.map { b ->
-    var moved = b.offsetY(-dy)
-    if (clip != null) {
-        if (dy > 0 && b.bottom >= clip.bottom - edge) moved = moved.copy(bottom = max(moved.bottom, clip.bottom))
-        if (dy < 0 && b.top <= clip.top + edge) moved = moved.copy(top = min(moved.top, clip.top))
-    }
-    moved
 }

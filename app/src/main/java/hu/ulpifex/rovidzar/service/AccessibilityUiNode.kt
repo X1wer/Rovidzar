@@ -7,31 +7,48 @@ import hu.ulpifex.rovidzar.detect.ShortsDetector
 import hu.ulpifex.rovidzar.detect.UiNode
 
 /**
- * A node of the YouTube window as the detector sees it. Lives only during one look at the screen; the texts are
- * read on demand and never kept or written anywhere.
+ * A node of the YouTube window as the detector sees it. The texts are read on demand and never kept or written
+ * anywhere; only the covered rows' nodes live on until the next look at the screen, to follow where they are.
  */
 class AccessibilityUiNode(private val info: AccessibilityNodeInfo) : UiNode {
     override val viewId: String? get() = info.viewIdResourceName
     override val className: String? get() = info.className?.toString()
     override val text: String? get() = info.text?.toString()
     override val contentDescription: String? get() = info.contentDescription?.toString()
-    override val bounds: Box by lazy {
-        val r = Rect()
-        info.getBoundsInScreen(r)
-        Box(r.left, r.top, r.right, r.bottom)
-    }
+    override var bounds: Box = readBounds()
+        private set
     override val isVisible: Boolean get() = info.isVisibleToUser
     override val isSelected: Boolean get() = info.isSelected
     override val isClickable: Boolean get() = info.isClickable
-    override val childCount: Int by lazy { info.childCount }
+    override val childCount: Int get() = info.childCount
     override val parent: UiNode? get() = info.parent?.let { AccessibilityUiNode(it) }
 
+    // Android compares these by window and view, not by what is in them.
+    override val identity: Any get() = info
+
     // The detector looks at some children more than once; asking Android again each time would be slow.
-    private val kids: Array<AccessibilityUiNode?> by lazy { arrayOfNulls(childCount) }
+    private var kids: Array<AccessibilityUiNode?>? = null
 
     override fun child(index: Int): UiNode? {
-        if (index !in kids.indices) return null
-        return kids[index] ?: info.getChild(index)?.let { AccessibilityUiNode(it) }?.also { kids[index] = it }
+        val known = kids ?: arrayOfNulls<AccessibilityUiNode>(childCount).also { kids = it }
+        if (index !in known.indices) return null
+        return known[index] ?: info.getChild(index)?.let { AccessibilityUiNode(it) }?.also { known[index] = it }
+    }
+
+    override fun refresh(): Boolean {
+        kids = null
+        if (!info.refresh()) return false
+        bounds = readBounds()
+        return true
+    }
+
+    @Suppress("DEPRECATION") // the copy constructor needs Android 11
+    override fun copy(): UiNode = AccessibilityUiNode(AccessibilityNodeInfo.obtain(info))
+
+    private fun readBounds(): Box {
+        val r = Rect()
+        info.getBoundsInScreen(r)
+        return Box(r.left, r.top, r.right, r.bottom)
     }
 
     override fun findAllById(name: String): List<UiNode> =

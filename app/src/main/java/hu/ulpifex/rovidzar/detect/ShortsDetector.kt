@@ -1,8 +1,6 @@
 package hu.ulpifex.rovidzar.detect
 
 import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 
 /** Which YouTube page is on the screen. */
 enum class Screen { HOME, SUBSCRIPTIONS, SEARCH, SHORTS_PLAYER, OTHER }
@@ -16,6 +14,39 @@ data class Options(
     val pickVideosChip: Boolean = true,
 )
 
+/**
+ * Remembers which feed belongs to a start page (Home, Subscriptions). The YouTube logo in the top bar tells that, but
+ * the top bar slides away when the feed is scrolled down, while the list stays the same view.
+ */
+class PageMemory {
+    private enum class Page { START, PROBABLY_START, OTHER }
+
+    private val feeds = LinkedHashMap<Any, Page>()
+
+    fun isStartPage(feed: UiNode?, logo: Boolean, topBar: Boolean): Boolean {
+        if (feed == null) return logo
+        val key = feed.identity
+        val known = feeds[key]
+        val page = when {
+            logo || known == Page.START -> Page.START
+            // A top bar without the logo: a channel, a playlist.
+            known == Page.OTHER || topBar -> Page.OTHER
+            // Already scrolled down when it is seen for the first time: most likely a start page.
+            else -> Page.PROBABLY_START
+        }
+        if (page != known) {
+            feeds.remove(key)
+            feeds[key] = page
+            if (feeds.size > MAX_FEEDS) feeds.remove(feeds.keys.first())
+        }
+        return page != Page.OTHER
+    }
+
+    private companion object {
+        const val MAX_FEEDS = 12
+    }
+}
+
 /** The result of one look at the YouTube window. Boxes are in screen pixels. */
 data class Analysis(
     val screen: Screen,
@@ -27,6 +58,8 @@ data class Analysis(
     val shortsTab: Box?,
     /** The "Videos" filter chip of the Subscriptions page, when it is there and not chosen yet. */
     val videosChip: UiNode?,
+    /** The same covers as nodes, to follow them while the feed moves; null if this page is left alone. */
+    val target: CoverTarget? = null,
 )
 
 /**
@@ -41,17 +74,29 @@ data class Analysis(
  * - a Short in the feed is described as "<title>, <views>, <channel>, <age> - play Short" (Hungarian:
  *   "… – rövid videó lejátszása"), and its picture is taller than wide;
  * - the Shorts player is `reel_watch_fragment_root` / `reel_recycler`;
- * - a search shows `search_query` in the top bar (the Home button stays selected), the start pages show `youtube_logo`.
+ * - a search shows `search_query` in the top bar (the Home button stays selected), the start pages show `youtube_logo`;
+ *   on the start pages the top bar slides away when the feed is scrolled down, and the feed then reaches up to the very
+ *   top of the screen, under the status bar.
  */
 object ShortsDetector {
     const val YOUTUBE_PACKAGE = "com.google.android.youtube"
 
     private val SHORT_ENDINGS = listOf("play short", "rövid videó lejátszása")
+    private val VIDEO_ENDINGS = listOf("play video", "videó lejátszása")
+    private val AD_BEGINNINGS = listOf("sponsored", "szponzorált", "hirdetés")
     private val HOME_TAB = setOf("home", "kezdőlap")
     private val SUBSCRIPTIONS_TAB = setOf("subscriptions", "feliratkozások")
     private val VIDEOS_CHIP = setOf("videos", "videók")
 
-    fun analyze(root: UiNode, screenWidth: Int, screenHeight: Int, options: Options): Analysis {
+    /** [topLimit]: the height of the phone's status bar, which is never covered. */
+    fun analyze(
+        root: UiNode,
+        screenWidth: Int,
+        screenHeight: Int,
+        options: Options,
+        pages: PageMemory = PageMemory(),
+        topLimit: Int = 0,
+    ): Analysis {
         if (isShortsPlayer(root, screenWidth, screenHeight)) {
             return Analysis(Screen.SHORTS_PLAYER, null, emptyList(), null, null)
         }
@@ -60,18 +105,30 @@ object ShortsDetector {
         val shortsTabNode = tabs.firstOrNull { it.label.contains("shorts", ignoreCase = true) }
         val shortsTab = if (options.coverShortsTab) shortsTabNode?.bounds?.takeUnless { it.isEmpty } else null
 
-        val screen = screenOf(root, tabs, shortsTabNode)
+        val list = visibleFeed(root)
+        val screen = screenOf(root, tabs, shortsTabNode, list, pages)
         val wantFeed = when (screen) {
             Screen.HOME -> options.hideHome
             Screen.SUBSCRIPTIONS -> options.hideSubscriptions
             Screen.SEARCH -> options.hideSearch
             else -> false
         }
-        val feed = if (wantFeed) visibleFeed(root) else null
-        val area = feed?.let { feedArea(root, it, screenHeight) }
-        val boxes = if (feed != null && area != null) {
-            val holes = floatingParts(root, screenWidth, screenHeight)
-            shortsBoxes(feed, area, screenWidth, screenHeight).flatMap { b -> holes.fold(listOf(b)) { acc, hole -> acc.flatMap { subtract(it, hole) } } }
+        val feed = if (wantFeed) list else null
+        val players = if (feed != null) smallPlayers(root, feed, screenHeight) else emptyList()
+        // The mini player is a bar over the feed's bottom, or (newer YouTube) a small window floating anywhere.
+        val (bars, windows) = players.partition { p ->
+            feed != null && p.width >= screenWidth * 0.9 && p.bottom >= feed.bounds.bottom - screenHeight * 0.05
+        }
+        val bottomLimit = bars.minOfOrNull { it.top }
+        val limits = Limits(topLimit, bottomLimit)
+        val area = feed?.bounds?.let { limits.cut(it) }
+        val target = if (feed != null && area != null) {
+            coverTarget(feed, area, limits, floatingParts(root, screenWidth, screenHeight) + windows, screenWidth, screenHeight)
+        } else {
+            null
+        }
+        val boxes = if (target != null && area != null) {
+            visibleCovers(area, target.groups.map { rows -> rows.map { it.bounds }.around() }, target.holes)
         } else {
             emptyList()
         }
@@ -80,7 +137,17 @@ object ShortsDetector {
         } else {
             null
         }
-        return Analysis(screen, area, boxes, shortsTab, chip)
+        return Analysis(screen, area, boxes, shortsTab, chip, target)
+    }
+
+    /**
+     * A quicker look for a feed that moves: only its rows are read again, everything else is taken from [last].
+     * Null if the feed is gone, so the whole window has to be looked at.
+     */
+    fun lookAgain(feed: UiNode, last: CoverTarget, screenWidth: Int, screenHeight: Int): CoverTarget? {
+        if (!feed.refresh() || !feed.isVisible) return null
+        val area = last.limits.cut(feed.bounds) ?: return null
+        return coverTarget(feed, area, last.limits, last.holes, screenWidth, screenHeight)
     }
 
     /** True if the full-screen Shorts player is open. */
@@ -96,6 +163,11 @@ object ShortsDetector {
         return SHORT_ENDINGS.any { lower.endsWith(it) }
     }
 
+    private fun isVideoLabel(label: String): Boolean {
+        val lower = label.trim().lowercase()
+        return VIDEO_ENDINGS.any { lower.endsWith(it) } && !isShortLabel(label)
+    }
+
     private fun tabButtons(pivot: UiNode): List<UiNode> {
         val out = ArrayList<UiNode>()
         walk(pivot, maxNodes = 200, maxDepth = 4) { node ->
@@ -109,14 +181,15 @@ object ShortsDetector {
         return out.sortedBy { it.bounds.left }
     }
 
-    private fun screenOf(root: UiNode, tabs: List<UiNode>, shortsTab: UiNode?): Screen {
+    private fun screenOf(root: UiNode, tabs: List<UiNode>, shortsTab: UiNode?, feed: UiNode?, pages: PageMemory): Screen {
         if (tabs.isEmpty()) return Screen.OTHER // a video, a dialog, a settings page …
         val searching = (root.findAllById("search_query") + root.findAllById("search_box"))
             .any { it.isVisible && !it.bounds.isEmpty }
         if (searching) return Screen.SEARCH
         // Channel pages, playlists etc. keep the bottom bar but have no YouTube logo in the top bar.
-        val startPage = root.findAllById("youtube_logo").any { it.isVisible && !it.bounds.isEmpty }
-        if (!startPage) return Screen.OTHER
+        val logo = root.findAllById("youtube_logo").any { it.isVisible && !it.bounds.isEmpty }
+        val topBar = logo || root.findAllById("toolbar").any { it.isVisible && !it.bounds.isEmpty }
+        if (!pages.isStartPage(feed, logo, topBar)) return Screen.OTHER
         val index = tabs.indexOfFirst { it.isSelected }
         if (index < 0) return Screen.OTHER
         val selected = tabs[index]
@@ -135,17 +208,17 @@ object ShortsDetector {
     private fun visibleFeed(root: UiNode): UiNode? =
         root.findAllById("results").filter { it.isVisible && !it.bounds.isEmpty }.maxByOrNull { it.bounds.area }
 
-    /** The feed's visible part, without the mini player that may lie over its bottom. */
-    private fun feedArea(root: UiNode, feed: UiNode, screenHeight: Int): Box {
-        var area = feed.bounds
-        for (player in root.findAllById("watch_player")) {
-            val b = player.bounds
-            if (!player.isVisible || b.isEmpty) continue
-            if (b.height < screenHeight * 0.35 && b.top > area.top && b.top < area.bottom) {
-                area = area.copy(bottom = b.top)
-            }
-        }
-        return area
+    /**
+     * The mini player over the feed. A video that plays inside the feed itself (a preview) is part of a row and must
+     * not count: it comes and goes while the feed moves.
+     */
+    private fun smallPlayers(root: UiNode, feed: UiNode, screenHeight: Int): List<Box> {
+        val area = feed.bounds
+        val small = root.findAllById("watch_player").filter { it.isVisible }.map { it.bounds }
+            .filter { !it.isEmpty && it.height < screenHeight * 0.35 && it.top > area.top && it.top < area.bottom }
+        if (small.isEmpty()) return small
+        val inFeed = feed.findAllById("watch_player").map { it.bounds }
+        return small.filter { it !in inFeed }
     }
 
     /**
@@ -174,13 +247,19 @@ object ShortsDetector {
     }
 
     private class Row(
+        val node: UiNode,
         val box: Box,
         val shortLabel: Boolean,
         val portrait: Boolean,
+        val ad: Boolean,
         val titledShorts: Boolean,
         val chips: Boolean,
         val small: Boolean,
+        /** Nothing to tap in it: a title, not the last bit of a video. */
+        val plain: Boolean,
         val spacer: Boolean,
+        /** Nothing in it yet: YouTube is still filling the row. */
+        val blank: Boolean,
         val cellWidth: Int,
     )
 
@@ -190,9 +269,19 @@ object ShortsDetector {
         var titled = false
         var chips = false
         var largeImage = false
-        walk(node, maxNodes = 400, maxDepth = 9) { c ->
+        var ad = false
+        var video = false
+        var plain = true
+        var blank = true
+        // One look at the description settles most rows; every node more has to be asked from the YouTube app.
+        walk(node, maxNodes = 400, maxDepth = 9, done = { shortLabel || video }) { c ->
             val label = c.label
             if (isShortLabel(label)) shortLabel = true
+            if (isVideoLabel(label)) video = true
+            if (c.isClickable) plain = false
+            if (label.isNotEmpty() || c.className?.endsWith("ImageView") == true) blank = false
+            // Product ads are tall pictures side by side too. They are not Shorts, so they stay.
+            if (AD_BEGINNINGS.any { label.startsWith(it, ignoreCase = true) }) ad = true
             if (label.equals("Shorts", ignoreCase = true)) titled = true
             if (c.viewId?.contains("chip_cloud") == true) chips = true
             if (c.className?.endsWith("ImageView") == true) {
@@ -207,13 +296,17 @@ object ShortsDetector {
             true
         }
         return Row(
+            node = node,
             box = box,
             shortLabel = shortLabel,
             portrait = portrait,
+            ad = ad,
             titledShorts = titled,
             chips = chips,
-            small = box.height < h * 0.12 && !largeImage,
+            small = box.height < h * 0.12 && !largeImage && !video,
+            plain = plain,
             spacer = box.height < h * 0.03,
+            blank = blank,
             cellWidth = gridCellWidth(node, w),
         )
     }
@@ -235,29 +328,32 @@ object ShortsDetector {
         return result
     }
 
-    private fun shortsBoxes(feed: UiNode, area: Box, w: Int, h: Int): List<Box> {
+    private fun coverTarget(feed: UiNode, area: Box, limits: Limits, holes: List<Box>, w: Int, h: Int): CoverTarget {
+        // In the list's own order: while the feed moves, every row is read at a slightly different moment, so their
+        // places cannot be compared.
         val rows = feed.children
             .filter { it.isVisible }
             .mapNotNull { node -> node.bounds.intersect(area)?.let { describe(node, it, area, w, h) } }
-            .sortedBy { it.box.top }
-        if (rows.isEmpty()) return emptyList()
 
         fun previous(i: Int): Int? = (i - 1 downTo 0).firstOrNull { !rows[it].spacer }
         fun next(i: Int): Int? = (i + 1 until rows.size).firstOrNull { !rows[it].spacer }
         fun touchesTop(r: Row) = r.box.top <= area.top + 2
         fun touchesBottom(r: Row) = r.box.bottom >= area.bottom - 2
 
-        val shortRow = BooleanArray(rows.size) { !rows[it].chips && (rows[it].shortLabel || rows[it].portrait) }
+        val shortRow = BooleanArray(rows.size) { !rows[it].chips && (rows[it].shortLabel || rows[it].portrait && !rows[it].ad) }
 
         // A row of the same side-by-side cells right next to a Shorts row belongs to the same shelf (its own label
-        // may be in an unknown language and its pictures cut by the screen edge).
+        // may be in an unknown language and its pictures cut by the screen edge). So does, until it says otherwise, a
+        // row that YouTube is still filling.
         var changed = true
         while (changed) {
             changed = false
             for (i in rows.indices) {
-                if (shortRow[i] || rows[i].chips || rows[i].cellWidth == 0) continue
+                if (shortRow[i] || rows[i].chips || rows[i].ad) continue
+                val loading = rows[i].blank && !rows[i].spacer
                 val same = listOfNotNull(previous(i), next(i)).any { j ->
-                    shortRow[j] && rows[j].cellWidth > 0 && abs(rows[j].cellWidth - rows[i].cellWidth) <= w * 0.05
+                    shortRow[j] && !rows[j].blank && (loading || rows[i].cellWidth > 0 && rows[j].cellWidth > 0 &&
+                        abs(rows[j].cellWidth - rows[i].cellWidth) <= w * 0.05)
                 }
                 if (same) {
                     shortRow[i] = true
@@ -274,10 +370,11 @@ object ShortsDetector {
             if (r.titledShorts && r.small) cover[i] = true
             if (!shortRow[i]) continue
             // The title above a shelf and the "show more" row below it. A small row cut by the edge may be a
-            // video that is only peeking in, so it is left alone until it is fully visible.
+            // video that is only peeking in, so it is left alone until it is fully visible (a title has nothing to
+            // tap, so it is known at once).
             previous(i)?.let { p ->
                 val pr = rows[p]
-                if (!shortRow[p] && pr.small && !pr.chips && (!touchesTop(pr) || pr.titledShorts)) cover[p] = true
+                if (!shortRow[p] && pr.small && !pr.chips && (!touchesTop(pr) || pr.titledShorts || pr.plain)) cover[p] = true
             }
             next(i)?.let { q ->
                 val qr = rows[q]
@@ -285,20 +382,27 @@ object ShortsDetector {
             }
         }
 
-        // Merge the covered rows into as few boxes as possible (and swallow thin spacer rows between them).
-        val gap = (h * 0.03).toInt()
-        val out = ArrayList<Box>()
+        // Covered rows with nothing but thin spacers between them are covered as one.
+        val covered = rows.filterIndexed { i, _ -> cover[i] }
+        val groups = ArrayList<MutableList<UiNode>>()
+        var goesOn = false
         for (i in rows.indices) {
-            if (!cover[i]) continue
-            val b = rows[i].box
-            val last = out.lastOrNull()
-            if (last != null && b.top - last.bottom <= gap) {
-                out[out.size - 1] = Box(min(last.left, b.left), last.top, max(last.right, b.right), max(last.bottom, b.bottom))
-            } else {
-                out += b
+            if (cover[i]) {
+                if (!goesOn) groups += ArrayList<UiNode>()
+                groups.last() += rows[i].node
+                goesOn = true
+            } else if (!rows[i].spacer) {
+                goesOn = false
             }
         }
-        return out
+        return CoverTarget(
+            feed = feed.copy(),
+            groups = groups,
+            limits = limits,
+            holes = holes,
+            openAbove = covered.isNotEmpty() && covered.first() === rows.first { !it.spacer || it in covered },
+            openBelow = covered.isNotEmpty() && covered.last() === rows.last { !it.spacer || it in covered },
+        )
     }
 
     private fun videosChip(root: UiNode): UiNode? {

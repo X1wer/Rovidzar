@@ -9,8 +9,8 @@ class FakeNode(
     override val className: String? = "android.view.ViewGroup",
     override val text: String? = null,
     override val contentDescription: String? = null,
-    override val bounds: Box,
-    override val isVisible: Boolean = true,
+    override var bounds: Box,
+    override var isVisible: Boolean = true,
     override val isSelected: Boolean = false,
     override val isClickable: Boolean = false,
 ) : UiNode {
@@ -23,6 +23,11 @@ class FakeNode(
     override fun click(): Boolean {
         clicks++
         return true
+    }
+
+    fun moveTo(place: Box, visible: Boolean) {
+        bounds = place
+        isVisible = visible
     }
 
     fun add(vararg children: FakeNode): FakeNode {

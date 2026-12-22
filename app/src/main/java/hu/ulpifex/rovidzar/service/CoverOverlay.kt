@@ -9,10 +9,10 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import hu.ulpifex.rovidzar.detect.Box
-import hu.ulpifex.rovidzar.detect.shiftCovers
 
 /** How the covers look. */
 data class CoverStyle(val color: Int, val label: String?, val labelColor: Int)
@@ -24,14 +24,17 @@ data class CoverStyle(val color: Int, val label: String?, val labelColor: Int)
  * - The feed cover is one full-screen, transparent window that lets every touch through (scrolling keeps working)
  *   and paints the boxes of the Shorts rows in the feed's background colour.
  * - The Shorts button cover is a small window over the bottom bar's Shorts button; it swallows the taps.
+ *
+ * Android also tells these windows that a finger touched the screen somewhere (not where): [onTouch] is called then,
+ * because Android reports a scroll only a tenth of a second after it began.
+ *
+ * All functions must be called on the one thread that owns the windows ([CoverFollower]).
  */
-class CoverOverlay(private val service: AccessibilityService) {
+class CoverOverlay(private val service: AccessibilityService, private val onTouch: () -> Unit) {
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private var feedView: FeedCoverView? = null
     private var tabView: TabCoverView? = null
     private var tabBox: Box? = null
-
-    val isShowing: Boolean get() = feedView != null || tabView != null
 
     fun show(boxes: List<Box>, clip: Box?, tab: Box?, style: CoverStyle) {
         val feed = feedView ?: addFeedView() ?: return
@@ -39,9 +42,9 @@ class CoverOverlay(private val service: AccessibilityService) {
         if (tab == null) removeTab() else showTab(tab, style, feed)
     }
 
-    /** Moves the feed covers with a scroll right away, before the next look at the screen. */
-    fun shift(dy: Int) {
-        feedView?.shift(dy)
+    /** Moves the feed covers; the rest stays as it is. */
+    fun move(boxes: List<Box>, clip: Box?) {
+        feedView?.update(boxes, clip, null)
     }
 
     /** Hides every cover but keeps the windows (cheap to show again while YouTube stays open). */
@@ -60,7 +63,8 @@ class CoverOverlay(private val service: AccessibilityService) {
     private fun baseParams(touchable: Boolean): WindowManager.LayoutParams {
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         return WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -80,7 +84,7 @@ class CoverOverlay(private val service: AccessibilityService) {
     }
 
     private fun addFeedView(): FeedCoverView? {
-        val view = FeedCoverView(service)
+        val view = FeedCoverView(service, onTouch)
         return runCatching {
             windowManager.addView(view, baseParams(touchable = false))
             feedView = view
@@ -101,7 +105,7 @@ class CoverOverlay(private val service: AccessibilityService) {
         }
         val existing = tabView
         if (existing == null) {
-            val view = TabCoverView(service)
+            val view = TabCoverView(service, onTouch)
             view.color = style.color
             runCatching {
                 windowManager.addView(view, params)
@@ -122,7 +126,8 @@ class CoverOverlay(private val service: AccessibilityService) {
 }
 
 /** Paints the boxes (screen coordinates) inside the clip box; transparent everywhere else. */
-private class FeedCoverView(context: Context) : View(context) {
+@SuppressLint("ViewConstructor") // only made in code
+private class FeedCoverView(context: Context, private val onTouch: () -> Unit) : View(context) {
     private var boxes: List<Box> = emptyList()
     private var clip: Box? = null
     private var label: String? = null
@@ -143,25 +148,23 @@ private class FeedCoverView(context: Context) : View(context) {
     }
 
     fun update(newBoxes: List<Box>, newClip: Box?, style: CoverStyle?) {
+        val sameStyle = style == null ||
+            (fill.color == style.color && text.color == style.labelColor && label == style.label)
+        if (newBoxes == boxes && newClip == clip && sameStyle) return
         if (style != null) {
             fill.color = style.color
             text.color = style.labelColor
             label = style.label
         }
-        if (newBoxes == boxes && newClip == clip && style == null) return
         boxes = newBoxes
         clip = newClip
         invalidate()
     }
 
-    /**
-     * Moves the boxes with the content. A box that reached the feed's edge (the shelf goes on beyond the screen)
-     * keeps reaching it, so the part of the shelf that scrolls in stays covered until the next look at the screen.
-     */
-    fun shift(dy: Int) {
-        if (boxes.isEmpty() || dy == 0) return
-        boxes = shiftCovers(boxes, clip, dy)
-        invalidate()
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) onTouch()
+        return false
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -185,7 +188,8 @@ private class FeedCoverView(context: Context) : View(context) {
 }
 
 /** A plain block over the Shorts button that swallows taps. */
-private class TabCoverView(context: Context) : View(context) {
+@SuppressLint("ViewConstructor") // only made in code
+private class TabCoverView(context: Context, private val onTouch: () -> Unit) : View(context) {
     var color: Int = 0
         set(value) {
             if (field != value) {
@@ -199,7 +203,10 @@ private class TabCoverView(context: Context) : View(context) {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: android.view.MotionEvent?): Boolean = true
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) onTouch()
+        return true
+    }
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(color)
