@@ -20,7 +20,7 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
 }
 
 /**
- * The few things the detector needs from one node of the YouTube window. On the phone this wraps an
+ * The few things the detectors need from one node of the watched app's window. On the phone this wraps an
  * AccessibilityNodeInfo; in the tests it is built from a (sanitized) uiautomator dump. Nothing of it is ever stored.
  */
 interface UiNode {
@@ -34,6 +34,14 @@ interface UiNode {
     val isVisible: Boolean
     val isSelected: Boolean
     val isClickable: Boolean
+    val isLongClickable: Boolean get() = false
+    val isScrollable: Boolean get() = false
+
+    /** True if this is a list whose items stand side by side. */
+    val isSideways: Boolean get() = false
+
+    /** The number of this item in its list, top to bottom, if the list tells it. */
+    val row: Int? get() = null
     val childCount: Int
     fun child(index: Int): UiNode?
     val parent: UiNode?
@@ -60,6 +68,9 @@ interface UiNode {
 
     /** Taps the node, or its nearest tappable parent. Only the phone version can do this. */
     fun click(): Boolean = false
+
+    /** Turns this list one page on or back; false if it cannot. Only the phone version can do this. */
+    fun scroll(forward: Boolean): Boolean = false
 }
 
 val UiNode.children: List<UiNode>

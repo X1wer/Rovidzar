@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Rövidzár</string>
-    <string name="app_tagline">YouTube Shortok nélkül</string>
+    <string name="app_tagline">Shortok és Reels nélkül</string>
 
     <!-- Shown by Android in the accessibility settings, when the person switches the service on. -->
-    <string name="service_description">A Rövidzár csak a YouTube-appot figyeli. A főoldalon és a feliratkozásoknál letakarja a Shorts-sávot, letakarja a lenti Shorts gombot, és ha mégis megnyílik egy Short, visszalép belőle. Amit a képernyőn lát, azt csak erre használja: semmit nem ment el és nem küld el, internet-engedélye sincs.</string>
+    <string name="service_description">A Rövidzár a YouTube-appot figyeli: letakarja a Shorts-sávot és a Shorts gombot, és ha mégis megnyílik egy Short, visszalép belőle. Az Instagram- és a Facebook-appot csak akkor figyeli, ha az appban bekapcsolod: ott a Reels-videókat állítja meg. Amit a képernyőn lát, azt csak erre használja: semmit nem ment el és nem küld el, internet-engedélye sincs.</string>
 
     <string name="cover_label">Shorts elrejtve</string>
+    <string name="cover_one_video">Csak a megnyitott videó</string>
 
     <string name="tile_on">Bekapcsolva</string>
     <string name="tile_paused">Szünetel</string>
@@ -14,9 +15,9 @@
 
     <!-- First start -->
     <string name="intro_title">Mire kell az engedély?</string>
-    <string name="intro_1">A Rövidzár elrejti a Shortokat a YouTube-appban: a főoldalon és a feliratkozásoknál letakarja a Shorts-sávot, és ha mégis megnyílik egy Short, visszalép belőle.</string>
-    <string name="intro_2">Ehhez egy „kisegítő lehetőség” engedély kell. Ezzel az app látja, mi van a képernyőn, de csak a YouTube-appban. Más appokat nem lát.</string>
-    <string name="intro_3">Amit lát, azt csak arra használja, hogy megtalálja a Shortokat. Semmit nem ment el és semmit nem küld el: nincs internet-engedélye, nincs benne reklám és követés.</string>
+    <string name="intro_1">A Rövidzár elrejti a Shortokat a YouTube-appban: a főoldalon és a feliratkozásoknál letakarja a Shorts-sávot, és ha mégis megnyílik egy Short, visszalép belőle. Ha kéred, az Instagram és a Facebook Reels-videóit is megállítja.</string>
+    <string name="intro_2">Ehhez egy „kisegítő lehetőség” engedély kell. Ezzel az app látja, mi van a képernyőn, de csak a YouTube-appban figyeli. Az Instagramot és a Facebookot csak akkor, ha itt bekapcsolod; más appot soha.</string>
+    <string name="intro_3">Amit lát, azt csak arra használja, hogy megtalálja a rövid videókat. Semmit nem ment el és semmit nem küld el: nincs internet-engedélye, nincs benne reklám és követés.</string>
     <string name="intro_4">Az Android ezt az engedélyt erős figyelmeztetéssel kéri, mert rossz szándékú appok visszaélhetnek vele. A Rövidzár forráskódja nyilvános, bárki ellenőrizheti.</string>
     <string name="intro_continue">Értem, tovább</string>
 
@@ -27,13 +28,13 @@
     <string name="status_restricted">Ha a kapcsoló szürke, vagy a telefon nem engedi bekapcsolni: nyisd meg az Alkalmazásinfót, koppints a jobb felső ⋮ gombra, és válaszd a „Korlátozott beállítások engedélyezése” lehetőséget. Utána próbáld újra.</string>
     <string name="status_open_app_info">Alkalmazásinfó megnyitása</string>
     <string name="status_on_title">Be van kapcsolva</string>
-    <string name="status_on_text">A Rövidzár figyeli a YouTube-appot.</string>
+    <string name="status_on_text">A Rövidzár dolgozik, amikor megnyitod a kiválasztott appokat.</string>
 
     <!-- Switches -->
-    <string name="master_title">Shortok elrejtése</string>
+    <string name="master_title">Rövid videók elrejtése</string>
     <string name="master_on">Működik</string>
     <string name="master_off">Szünetel</string>
-    <string name="section_what">Mit rejtsen el?</string>
+    <string name="section_what">YouTube: mit rejtsen el?</string>
     <string name="opt_home">Főoldal</string>
     <string name="opt_home_text">A Shorts-sáv a Kezdőlapon</string>
     <string name="opt_subscriptions">Feliratkozások</string>
@@ -47,7 +48,17 @@
     <string name="opt_search">Keresési találatok</string>
     <string name="opt_search_text">A keresés találatai között is letakarja a Shortokat</string>
 
-    <string name="section_cover">A takarás</string>
+    <string name="section_reels">Instagram és Facebook</string>
+    <string name="section_reels_text">Itt Reels a rövid videók neve. Ha bekapcsolod, a Rövidzár azt az appot is figyeli. A hírfolyamot és a történeteket nem bántja.</string>
+    <string name="instagram">Instagram</string>
+    <string name="facebook">Facebook</string>
+    <string name="reels_off">Kikapcsolva</string>
+    <string name="reels_one">Csak a megnyitott videó</string>
+    <string name="reels_one_text">Amit megnyitsz, azt megnézheted, de nem tudsz továbbhúzni a következőre</string>
+    <string name="reels_leave">Egyik videó sem</string>
+    <string name="reels_leave_text">Ha megnyílik egy Reels-videó, azonnal visszalép</string>
+
+    <string name="section_cover">A YouTube-takarás</string>
     <string name="cover_color">Színe</string>
     <string name="cover_auto">Mint a telefon (világos vagy sötét)</string>
     <string name="cover_light">Mindig világos</string>
@@ -56,6 +67,6 @@
     <string name="opt_label">Felirat a takarón</string>
     <string name="opt_label_text">„Shorts elrejtve” felirat a letakart helyen</string>
 
-    <string name="privacy_note">Nincs internet-engedély. A Rövidzár semmit nem ment el abból, amit a képernyőn lát, és nem módosítja a YouTube-appot.</string>
+    <string name="privacy_note">Nincs internet-engedély. A Rövidzár semmit nem ment el abból, amit a képernyőn lát, és nem módosítja a többi appot.</string>
     <string name="version">Verzió: %1$s</string>
 </resources>

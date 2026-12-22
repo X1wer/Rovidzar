@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import hu.ulpifex.rovidzar.detect.Options
+import hu.ulpifex.rovidzar.detect.ReelsApp
+import hu.ulpifex.rovidzar.detect.ReelsMode
 
 /** The colour of the cover: like the phone (light or dark theme), or always light / dark. */
 enum class CoverColor { AUTO, LIGHT, DARK }
@@ -19,6 +21,8 @@ data class Prefs(
     val hideSearch: Boolean,
     val showLabel: Boolean,
     val coverColor: CoverColor,
+    val instagram: ReelsMode,
+    val facebook: ReelsMode,
     val introSeen: Boolean,
 )
 
@@ -59,6 +63,18 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean(INTRO_SEEN, false)
         set(value) = prefs.edit { putBoolean(INTRO_SEEN, value) }
 
+    /** Off until the person chooses otherwise: only then does the service watch that app at all. */
+    fun reels(app: ReelsApp): ReelsMode =
+        prefs.getString(app.key, null)?.let { name -> ReelsMode.entries.firstOrNull { it.name == name } } ?: ReelsMode.OFF
+
+    fun setReels(app: ReelsApp, mode: ReelsMode) = prefs.edit { putString(app.key, mode.name) }
+
+    private val ReelsApp.key: String
+        get() = when (this) {
+            ReelsApp.INSTAGRAM -> INSTAGRAM
+            ReelsApp.FACEBOOK -> FACEBOOK
+        }
+
     fun options(): Options = Options(
         hideHome = hideHome,
         hideSubscriptions = hideSubscriptions,
@@ -77,6 +93,8 @@ class AppSettings(context: Context) {
         hideSearch = hideSearch,
         showLabel = showLabel,
         coverColor = coverColor,
+        instagram = reels(ReelsApp.INSTAGRAM),
+        facebook = reels(ReelsApp.FACEBOOK),
         introSeen = introSeen,
     )
 
@@ -96,6 +114,8 @@ class AppSettings(context: Context) {
         const val HIDE_SEARCH = "hide_search"
         const val SHOW_LABEL = "show_label"
         const val COVER_COLOR = "cover_color"
+        const val INSTAGRAM = "instagram_reels"
+        const val FACEBOOK = "facebook_reels"
         const val INTRO_SEEN = "intro_seen"
     }
 }

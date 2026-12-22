@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- packageNames: Android sends the service events of the YouTube app only, nothing of other apps.
+<!-- packageNames: Android sends the service events of the YouTube app only. If the person switches Instagram or
+     Facebook on in the app, the running service adds that one (RovidzarService.watchChosenApps); never any other.
      flagReportViewIds: the view ids ("results", "pivot_bar", "reel_recycler") are how the Shorts are found.
      flagRetrieveInteractiveWindows: to see where the keyboard is, so the covers never lie over it.
      flagIncludeNotImportantViews: the feed rows themselves have no label; without this Android hides them. -->

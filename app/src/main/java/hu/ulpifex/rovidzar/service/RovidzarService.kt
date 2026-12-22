@@ -14,12 +14,17 @@ import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import hu.ulpifex.rovidzar.BuildConfig
 import hu.ulpifex.rovidzar.R
 import hu.ulpifex.rovidzar.detect.Box
 import hu.ulpifex.rovidzar.detect.CoverTarget
 import hu.ulpifex.rovidzar.detect.PageMemory
+import hu.ulpifex.rovidzar.detect.ReelsApp
+import hu.ulpifex.rovidzar.detect.ReelsDetector
+import hu.ulpifex.rovidzar.detect.ReelsMode
+import hu.ulpifex.rovidzar.detect.ReelsPlayer
 import hu.ulpifex.rovidzar.detect.Screen
 import hu.ulpifex.rovidzar.detect.ShortsDetector
 import hu.ulpifex.rovidzar.detect.UiNode
@@ -29,10 +34,13 @@ import kotlin.math.max
 
 /**
  * The accessibility service. Android only sends it events of the YouTube app (accessibility_service.xml:
- * packageNames). On each change it looks through the YouTube window once and decides what to cover: the Shorts rows
- * and the Shorts button. It also picks the "Videos" filter on the Subscriptions page and leaves the Shorts player.
- * Where the covered rows are while the feed moves is followed by [CoverFollower]. It keeps nothing of what it sees:
- * no file, no log, no network (the app has no INTERNET permission).
+ * packageNames), and of Instagram and Facebook if the person chose something for their Reels ([watchChosenApps]).
+ *
+ * On each change it looks through the YouTube window once and decides what to cover: the Shorts rows and the Shorts
+ * button. It also picks the "Videos" filter on the Subscriptions page and leaves the Shorts player. In Instagram and
+ * Facebook it only looks for the open Reels player, and leaves it or keeps it on one video. Where the covered parts
+ * are while something moves is followed by [CoverFollower]. It keeps nothing of what it sees: no file, no log, no
+ * network (the app has no INTERNET permission).
  *
  * Looking through the window can take a tenth of a second, so it has its own thread. Every private function and
  * variable below belongs to that thread.
@@ -59,6 +67,11 @@ class RovidzarService : AccessibilityService() {
     private var backsInBurst = 0
     private var chipDoneThisVisit = false
     private val pages = PageMemory()
+
+    // The Reels player that is kept on one video, and when it was last recognised for sure.
+    private var heldPlayer: ReelsPlayer? = null
+    private var heldSeen = 0L
+    private var restingGap = RESTING_GAP_MS
 
     private val scanRunnable = Runnable {
         scanPending = false
@@ -88,6 +101,7 @@ class RovidzarService : AccessibilityService() {
     }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        watchChosenApps()
         handler.post { if (!settings.enabled) clearAll() else requestScan() }
     }
 
@@ -97,21 +111,29 @@ class RovidzarService : AccessibilityService() {
         settings = AppSettings(this)
         thread = HandlerThread("looks").apply { start() }
         handler = Handler(thread.looper)
-        covers = CoverFollower(this, onMoving = { handler.post { moving() } }, onLost = { handler.post { requestScan() } })
+        covers = CoverFollower(
+            this,
+            onMoving = { handler.post { moving() } },
+            onLost = { handler.post { requestScan() } },
+            onLeave = { handler.post { leavePlayer() } },
+        )
         settings.register(prefsListener)
+        watchChosenApps()
         running = true
         handler.post { requestScan() }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::covers.isInitialized) return
-        if (event.packageName?.toString() != ShortsDetector.YOUTUBE_PACKAGE) return
+        val name = event.packageName?.toString()
+        val youtube = name == ShortsDetector.YOUTUBE_PACKAGE
+        if (!youtube && reelsApp(name) == null) return
         val scrolled = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED
         if (scrolled && settings.enabled) covers.follow()
         handler.post {
             when {
                 !settings.enabled -> clearAll()
-                scrolled -> moving()
+                scrolled && youtube -> moving()
                 else -> requestScan()
             }
         }
@@ -137,6 +159,18 @@ class RovidzarService : AccessibilityService() {
         super.onDestroy()
     }
 
+    /** Asks Android for the events of the chosen apps only. */
+    private fun watchChosenApps() {
+        val info = serviceInfo ?: return
+        val chosen = ReelsApp.entries.filter { settings.reels(it) != ReelsMode.OFF }.map { it.packageName }
+        val names = listOf(ShortsDetector.YOUTUBE_PACKAGE) + chosen
+        if (info.packageNames?.toList() == names) return
+        info.packageNames = names.toTypedArray()
+        serviceInfo = info
+    }
+
+    private fun reelsApp(packageName: String?): ReelsApp? = ReelsApp.entries.firstOrNull { it.packageName == packageName }
+
     private fun moving() {
         movingUntil = SystemClock.uptimeMillis() + MOVING_MS
         requestScan()
@@ -144,9 +178,9 @@ class RovidzarService : AccessibilityService() {
 
     private fun requestScan() {
         val now = SystemClock.uptimeMillis()
-        val gap = if (now < movingUntil) MOVING_GAP_MS else RESTING_GAP_MS
+        val gap = if (now < movingUntil) MOVING_GAP_MS else restingGap
         if (scanPending) {
-            if (gap == RESTING_GAP_MS) return
+            if (gap != MOVING_GAP_MS) return
             handler.removeCallbacks(scanRunnable) // planned for a resting feed, but it moves now
         }
         scanPending = true
@@ -159,6 +193,7 @@ class RovidzarService : AccessibilityService() {
         scanPending = false
         covering = false
         lastFeed = null
+        heldPlayer = null
         covers.remove()
     }
 
@@ -196,6 +231,14 @@ class RovidzarService : AccessibilityService() {
             requestScan()
             return
         }
+        val reels = reelsApp(root?.packageName?.toString())
+        if (root != null && reels != null) {
+            chipDoneThisVisit = false
+            scanReels(root, reels)
+            return
+        }
+        heldPlayer = null
+        restingGap = RESTING_GAP_MS
         if (root == null || root.packageName?.toString() != ShortsDetector.YOUTUBE_PACKAGE) {
             misses = 0
             covering = false
@@ -221,7 +264,7 @@ class RovidzarService : AccessibilityService() {
             misses = 0
             covering = false
             covers.hide()
-            if (settings.exitShortsPlayer) leaveShorts()
+            if (settings.exitShortsPlayer) leavePlayer()
             return
         }
 
@@ -257,11 +300,55 @@ class RovidzarService : AccessibilityService() {
         handler.postDelayed(watchdog, WATCHDOG_MS)
     }
 
-    private fun hasChips(root: android.view.accessibility.AccessibilityNodeInfo): Boolean =
+    private fun hasChips(root: AccessibilityNodeInfo): Boolean =
         root.findAccessibilityNodeInfosByViewId("${ShortsDetector.YOUTUBE_PACKAGE}:id/chip_cloud_chip_modern_text")
             .isNotEmpty()
 
-    private fun leaveShorts() {
+    /** Instagram or Facebook is on the screen: is a Reels player open in it? */
+    private fun scanReels(root: AccessibilityNodeInfo, app: ReelsApp) {
+        covering = false
+        misses = 0
+        val mode = settings.reels(app)
+        val start = SystemClock.uptimeMillis()
+        val size = screenSize()
+        val seen = if (mode == ReelsMode.OFF) {
+            null
+        } else {
+            runCatching { ReelsDetector.find(app, AccessibilityUiNode(root), size.x, size.y) }.getOrNull()
+        }
+        val now = SystemClock.uptimeMillis()
+        // These apps have big windows that change all the time: spend no more than a small part of the time on them.
+        restingGap = max(REELS_GAP_MS, (now - start) * 3)
+        if (BuildConfig.DEBUG) Log.d(TAG, "$app $mode player=${seen != null} list=${seen?.pages?.bounds}")
+
+        if (mode == ReelsMode.LEAVE && seen != null) leavePlayer()
+        if (mode != ReelsMode.ONE_VIDEO) {
+            heldPlayer = null
+            covers.remove()
+            return
+        }
+        if (seen?.pages != null) {
+            heldPlayer = seen
+            heldSeen = now
+        }
+        // With one video half out and the next half in, the player may not look like one: hold on for a moment.
+        val player = heldPlayer?.takeIf { held ->
+            now == heldSeen || now - heldSeen < HOLD_ON_MS &&
+                runCatching { held.pages?.let { ReelsDetector.isStillOpen(it, size.x, size.y) } }.getOrNull() == true
+        }
+        if (player == null) {
+            heldPlayer = null
+            covers.remove()
+            return
+        }
+        // The bare player is black.
+        // A copy, because that runs on another thread.
+        covers.holdVideo(player.copy(), CoverStyle(0xFF000000.toInt(), getString(R.string.cover_one_video), 0xFF8A8A8A.toInt()))
+        handler.removeCallbacks(watchdog)
+        handler.postDelayed(watchdog, WATCHDOG_MS)
+    }
+
+    private fun leavePlayer() {
         val now = SystemClock.uptimeMillis()
         if (now - lastBack < BACK_PAUSE_MS) return
         if (now - backBurstStart > BACK_BURST_MS) {
@@ -324,6 +411,8 @@ class RovidzarService : AccessibilityService() {
         private const val TAG = "Rovidzar"
         private const val MOVING_GAP_MS = 30L
         private const val RESTING_GAP_MS = 150L
+        private const val REELS_GAP_MS = 250L
+        private const val HOLD_ON_MS = 2500L
         private const val MOVING_MS = 300L
         private const val MAX_MISSES = 3
         private const val FULL_LOOK_MS = 1000L

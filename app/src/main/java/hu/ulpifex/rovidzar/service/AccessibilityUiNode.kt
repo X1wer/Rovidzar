@@ -3,12 +3,12 @@ package hu.ulpifex.rovidzar.service
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import hu.ulpifex.rovidzar.detect.Box
-import hu.ulpifex.rovidzar.detect.ShortsDetector
 import hu.ulpifex.rovidzar.detect.UiNode
 
 /**
- * A node of the YouTube window as the detector sees it. The texts are read on demand and never kept or written
- * anywhere; only the covered rows' nodes live on until the next look at the screen, to follow where they are.
+ * A node of the watched app's window as the detectors see it. The texts are read on demand and never kept or written
+ * anywhere; only the nodes of covered rows and of an open Reels player live on until the next look at the
+ * screen, to follow where they are.
  */
 class AccessibilityUiNode(private val info: AccessibilityNodeInfo) : UiNode {
     override val viewId: String? get() = info.viewIdResourceName
@@ -20,6 +20,10 @@ class AccessibilityUiNode(private val info: AccessibilityNodeInfo) : UiNode {
     override val isVisible: Boolean get() = info.isVisibleToUser
     override val isSelected: Boolean get() = info.isSelected
     override val isClickable: Boolean get() = info.isClickable
+    override val isLongClickable: Boolean get() = info.isLongClickable
+    override val isScrollable: Boolean get() = info.isScrollable
+    override val isSideways: Boolean get() = info.collectionInfo?.let { it.columnCount > 1 && it.rowCount <= 1 } ?: false
+    override val row: Int? get() = info.collectionItemInfo?.rowIndex
     override val childCount: Int get() = info.childCount
     override val parent: UiNode? get() = info.parent?.let { AccessibilityUiNode(it) }
 
@@ -52,7 +56,7 @@ class AccessibilityUiNode(private val info: AccessibilityNodeInfo) : UiNode {
     }
 
     override fun findAllById(name: String): List<UiNode> =
-        info.findAccessibilityNodeInfosByViewId("${ShortsDetector.YOUTUBE_PACKAGE}:id/$name")
+        info.findAccessibilityNodeInfosByViewId("${info.packageName}:id/$name")
             .map { AccessibilityUiNode(it) }
 
     override fun click(): Boolean {
@@ -65,4 +69,8 @@ class AccessibilityUiNode(private val info: AccessibilityNodeInfo) : UiNode {
         }
         return false
     }
+
+    override fun scroll(forward: Boolean): Boolean = info.performAction(
+        if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+    )
 }

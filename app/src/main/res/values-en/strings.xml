@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ShortStop</string>
-    <string name="app_tagline">YouTube without Shorts</string>
+    <string name="app_tagline">No Shorts, no Reels</string>
 
-    <string name="service_description">ShortStop only watches the YouTube app. On the home page and in your subscriptions it covers the Shorts shelf, covers the Shorts button at the bottom, and if a Short opens anyway, it goes back. It uses what it sees on the screen only for this: it saves nothing, sends nothing and has no internet permission.</string>
+    <string name="service_description">ShortStop watches the YouTube app: it covers the Shorts shelf and the Shorts button, and if a Short opens anyway, it goes back. It watches the Instagram and Facebook apps only if you switch that on in the app: there it stops the Reels. It uses what it sees on the screen only for this: it saves nothing, sends nothing and has no internet permission.</string>
 
     <string name="cover_label">Shorts hidden</string>
+    <string name="cover_one_video">Only the opened video</string>
 
     <string name="tile_on">On</string>
     <string name="tile_paused">Paused</string>
     <string name="tile_needs_setup">Needs setup</string>
 
     <string name="intro_title">Why does it need this permission?</string>
-    <string name="intro_1">ShortStop hides Shorts in the YouTube app: on the home page and in your subscriptions it covers the Shorts shelf, and if a Short opens anyway, it goes back.</string>
-    <string name="intro_2">For this it needs an \"accessibility\" permission. With it the app sees what is on the screen, but only in the YouTube app. It does not see other apps.</string>
-    <string name="intro_3">It uses what it sees only to find the Shorts. It saves nothing and sends nothing: it has no internet permission, no ads and no tracking.</string>
+    <string name="intro_1">ShortStop hides Shorts in the YouTube app: on the home page and in your subscriptions it covers the Shorts shelf, and if a Short opens anyway, it goes back. If you want, it also stops the Reels of Instagram and Facebook.</string>
+    <string name="intro_2">For this it needs an \"accessibility\" permission. With it the app sees what is on the screen, but it only watches the YouTube app. It watches Instagram and Facebook only if you switch that on here, and never any other app.</string>
+    <string name="intro_3">It uses what it sees only to find the short videos. It saves nothing and sends nothing: it has no internet permission, no ads and no tracking.</string>
     <string name="intro_4">Android asks for this permission with a strong warning, because harmful apps can misuse it. The source code of ShortStop is public, anyone can check it.</string>
     <string name="intro_continue">Got it, continue</string>
 
@@ -24,12 +25,12 @@
     <string name="status_restricted">If the switch is grey or the phone does not let you turn it on: open App info, tap ⋮ in the top right corner and choose \"Allow restricted settings\". Then try again.</string>
     <string name="status_open_app_info">Open App info</string>
     <string name="status_on_title">Switched on</string>
-    <string name="status_on_text">ShortStop is watching the YouTube app.</string>
+    <string name="status_on_text">ShortStop works when you open the chosen apps.</string>
 
-    <string name="master_title">Hide Shorts</string>
+    <string name="master_title">Hide short videos</string>
     <string name="master_on">Working</string>
     <string name="master_off">Paused</string>
-    <string name="section_what">What to hide?</string>
+    <string name="section_what">YouTube: what to hide?</string>
     <string name="opt_home">Home</string>
     <string name="opt_home_text">The Shorts shelf on the home page</string>
     <string name="opt_subscriptions">Subscriptions</string>
@@ -43,7 +44,17 @@
     <string name="opt_search">Search results</string>
     <string name="opt_search_text">Covers the Shorts in search results too</string>
 
-    <string name="section_cover">The cover</string>
+    <string name="section_reels">Instagram and Facebook</string>
+    <string name="section_reels_text">Here short videos are called Reels. If you switch it on, ShortStop watches that app too. It leaves the feed and the Stories alone.</string>
+    <string name="instagram">Instagram</string>
+    <string name="facebook">Facebook</string>
+    <string name="reels_off">Off</string>
+    <string name="reels_one">Only the opened video</string>
+    <string name="reels_one_text">You can watch what you open, but you cannot swipe on to the next one</string>
+    <string name="reels_leave">No video at all</string>
+    <string name="reels_leave_text">If a Reels video opens, goes back right away</string>
+
+    <string name="section_cover">The YouTube cover</string>
     <string name="cover_color">Colour</string>
     <string name="cover_auto">Like the phone (light or dark)</string>
     <string name="cover_light">Always light</string>
@@ -52,6 +63,6 @@
     <string name="opt_label">Label on the cover</string>
     <string name="opt_label_text">A \"Shorts hidden\" label where something is covered</string>
 
-    <string name="privacy_note">No internet permission. ShortStop saves nothing of what it sees on the screen, and it does not change the YouTube app.</string>
+    <string name="privacy_note">No internet permission. ShortStop saves nothing of what it sees on the screen, and it does not change the other apps.</string>
     <string name="version">Version: %1$s</string>
 </resources>

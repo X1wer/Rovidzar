@@ -13,6 +13,12 @@ class FakeNode(
     override var isVisible: Boolean = true,
     override val isSelected: Boolean = false,
     override val isClickable: Boolean = false,
+    override val isLongClickable: Boolean = false,
+    override val isScrollable: Boolean = false,
+    override val isSideways: Boolean = false,
+    override var row: Int? = null,
+    /** What happens when the list is asked to turn a page; returns false if it cannot. */
+    val onScroll: (Boolean) -> Boolean = { false },
 ) : UiNode {
     val kids = ArrayList<FakeNode>()
     override var parent: UiNode? = null
@@ -20,6 +26,7 @@ class FakeNode(
 
     override val childCount: Int get() = kids.size
     override fun child(index: Int): UiNode? = kids.getOrNull(index)
+    override fun scroll(forward: Boolean): Boolean = onScroll(forward)
     override fun click(): Boolean {
         clicks++
         return true

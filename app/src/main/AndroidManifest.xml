@@ -4,7 +4,8 @@
 
     <!-- No INTERNET permission and no other permission: the app works offline, keeps nothing of what it sees,
          has no ads or tracking. The only access it gets is the accessibility service below, which the person
-         switches on by hand in the phone's settings, and which Android limits to the YouTube app. -->
+         switches on by hand in the phone's settings. It gets the events of the YouTube app, and of Instagram and
+         Facebook only if the person chooses so. -->
 
     <application
         android:allowBackup="false"

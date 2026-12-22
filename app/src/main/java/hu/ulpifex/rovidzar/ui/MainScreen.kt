@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import hu.ulpifex.rovidzar.BuildConfig
 import hu.ulpifex.rovidzar.R
+import hu.ulpifex.rovidzar.detect.ReelsApp
+import hu.ulpifex.rovidzar.detect.ReelsMode
 import hu.ulpifex.rovidzar.service.ServiceStatus
 import hu.ulpifex.rovidzar.settings.AppSettings
 import hu.ulpifex.rovidzar.settings.CoverColor
@@ -197,6 +199,15 @@ private fun Options(prefs: Prefs, settings: AppSettings) {
     }
 
     Text(
+        stringResource(R.string.section_reels),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(stringResource(R.string.section_reels_text), style = MaterialTheme.typography.bodyMedium)
+    ReelsChoice(stringResource(R.string.instagram), prefs.instagram, on) { settings.setReels(ReelsApp.INSTAGRAM, it) }
+    ReelsChoice(stringResource(R.string.facebook), prefs.facebook, on) { settings.setReels(ReelsApp.FACEBOOK, it) }
+
+    Text(
         stringResource(R.string.section_cover),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.semantics { heading() },
@@ -209,27 +220,57 @@ private fun Options(prefs: Prefs, settings: AppSettings) {
             CoverColor.DARK to R.string.cover_dark,
         )
         for ((value, label) in choices) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .selectable(
-                        selected = prefs.coverColor == value,
-                        enabled = on,
-                        role = Role.RadioButton,
-                        onClick = { settings.coverColor = value },
-                    ),
-            ) {
-                RadioButton(selected = prefs.coverColor == value, onClick = null, enabled = on)
-                Spacer(Modifier.width(12.dp))
-                Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-            }
+            RadioRow(stringResource(label), null, prefs.coverColor == value, on) { settings.coverColor = value }
         }
     }
     Text(stringResource(R.string.cover_color_hint), style = MaterialTheme.typography.bodyMedium)
     SwitchRow(stringResource(R.string.opt_label), stringResource(R.string.opt_label_text), prefs.showLabel, on) {
         settings.showLabel = it
+    }
+}
+
+@Composable
+private fun ReelsChoice(app: String, chosen: ReelsMode, enabled: Boolean, onChoose: (ReelsMode) -> Unit) {
+    Text(app, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+    Column(Modifier.selectableGroup()) {
+        RadioRow(stringResource(R.string.reels_off), null, chosen == ReelsMode.OFF, enabled) { onChoose(ReelsMode.OFF) }
+        RadioRow(
+            stringResource(R.string.reels_one),
+            stringResource(R.string.reels_one_text),
+            chosen == ReelsMode.ONE_VIDEO,
+            enabled,
+        ) { onChoose(ReelsMode.ONE_VIDEO) }
+        RadioRow(
+            stringResource(R.string.reels_leave),
+            stringResource(R.string.reels_leave_text),
+            chosen == ReelsMode.LEAVE,
+            enabled,
+        ) { onChoose(ReelsMode.LEAVE) }
+    }
+}
+
+@Composable
+private fun RadioRow(title: String, text: String?, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = if (text != null) 6.dp else 0.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (text != null) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 
